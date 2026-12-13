@@ -1,4 +1,11 @@
-# CMake Cross-Compilation Toolchain for ARM Cortex-M (Future ARM Port)
+# =============================================================================
+# @file    arm-none-eabi.cmake
+# @brief   CMake cross-compilation toolchain file for future ARM Cortex-M ports.
+# @details Discovers `arm-none-eabi-gcc` and companion binutils from optional
+#          UC_TOOLCHAIN_DIR, standard macOS ArmGNUToolchain paths, or PATH.
+#
+# @param   UC_TOOLCHAIN_DIR  (Optional) Custom path to arm-none-eabi bin folder.
+# =============================================================================
 
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)
@@ -34,7 +41,7 @@ find_program(CMAKE_OBJCOPY      NAMES arm-none-eabi-objcopy HINTS "${_uc_tc_bin}
 find_program(CMAKE_OBJDUMP      NAMES arm-none-eabi-objdump HINTS "${_uc_tc_bin}")
 find_program(CMAKE_SIZE         NAMES arm-none-eabi-size    HINTS "${_uc_tc_bin}")
 
-set(CMAKE_C_FLAGS_INIT   "-ffunction-sections -fdata-sections -fno-common -ffreestanding")
+set(CMAKE_C_FLAGS_INIT          "-ffunction-sections -fdata-sections -fno-common -ffreestanding")
 set(CMAKE_EXE_LINKER_FLAGS_INIT "-nostdlib -Wl,--gc-sections")
 
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)

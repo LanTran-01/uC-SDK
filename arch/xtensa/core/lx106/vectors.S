@@ -1,8 +1,9 @@
 /*
- * Xtensa LX106 Relocatable Exception & Interrupt Vector Table
- *
- * Must be placed in IRAM (.iram.vectors) and aligned to 256 bytes (0x100)
- * as required by the Xtensa VECBASE special register.
+ * @file    vectors.S
+ * @brief   Xtensa LX106 relocatable exception and interrupt vector table.
+ * @details Placed at the start of IRAM (.iram.vectors, 256-byte aligned for
+ *          VECBASE). Each vector slot is small (16-32 bytes), so it saves a0
+ *          into the matching EXCSAVE_n register and jumps into `context.S`.
  */
 
 #include "xtensa_specreg.h"
@@ -10,43 +11,43 @@
     .section .iram.vectors, "ax"
     .balign 0x100
 
-    .global _xt_vecbase
-    .type   _xt_vecbase, @object
-_xt_vecbase:
+    .global xt_vecbase
+    .type   xt_vecbase, @object
+xt_vecbase:
 
     /* +0x10: Level-2 / Debug Exception Vector */
-    .org _xt_vecbase + XT_LX106_VECOFS_DEBUG
-    .global _xt_vec_debug
-_xt_vec_debug:
+    .org xt_vecbase + XT_LX106_VECOFS_DEBUG
+    .global xt_vec_debug
+xt_vec_debug:
     wsr     a0, XT_SR_EXCSAVE_2
-    j       _xt_debug_exc
+    j       xt_debug_exc
 
     /* +0x20: Level-3 / NMI Vector */
-    .org _xt_vecbase + XT_LX106_VECOFS_NMI
-    .global _xt_vec_nmi
-_xt_vec_nmi:
+    .org xt_vecbase + XT_LX106_VECOFS_NMI
+    .global xt_vec_nmi
+xt_vec_nmi:
     wsr     a0, XT_SR_EXCSAVE_3
-    j       _xt_nmi_exc
+    j       xt_nmi_exc
 
     /* +0x30: Kernel Exception Vector (PS.UM == 0) */
-    .org _xt_vecbase + XT_LX106_VECOFS_KERNEL
-    .global _xt_vec_kernel
-_xt_vec_kernel:
+    .org xt_vecbase + XT_LX106_VECOFS_KERNEL
+    .global xt_vec_kernel
+xt_vec_kernel:
     wsr     a0, XT_SR_EXCSAVE_1
-    j       _xt_kernel_exc
+    j       xt_kernel_exc
 
     /* +0x50: User Exception & Level-1 Interrupt Vector (PS.UM == 1) */
-    .org _xt_vecbase + XT_LX106_VECOFS_USER
-    .global _xt_vec_user
-_xt_vec_user:
+    .org xt_vecbase + XT_LX106_VECOFS_USER
+    .global xt_vec_user
+xt_vec_user:
     wsr     a0, XT_SR_EXCSAVE_1
-    j       _xt_user_exc
+    j       xt_user_exc
 
-    /* +0x70: Double Exception Vector (exception while PS.EXCM == 1) */
-    .org _xt_vecbase + XT_LX106_VECOFS_DOUBLEEXC
-    .global _xt_vec_double
-_xt_vec_double:
+    /* +0x70: Double Exception Vector (fault while PS.EXCM == 1) */
+    .org xt_vecbase + XT_LX106_VECOFS_DOUBLEEXC
+    .global xt_vec_double
+xt_vec_double:
     wsr     a0, XT_SR_EXCSAVE_1
-    j       _xt_double_exc
+    j       xt_double_exc
 
-    .size _xt_vecbase, . - _xt_vecbase
+    .size xt_vecbase, . - xt_vecbase

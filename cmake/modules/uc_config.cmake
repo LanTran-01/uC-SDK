@@ -1,6 +1,19 @@
-# uC-SDK Configuration, Board Discovery, and uc_autoconf.h Generation
+# =============================================================================
+# @file    uc_config.cmake
+# @brief   Board discovery, SDK feature flags, and `uc_autoconf.h` generator.
+# @details Loads hardware defaults from `boards/<UC_BOARD>/board.cmake`,
+#          validates user cache selections, and renders the generated header at
+#          `build/<preset>/generated/include/uc/uc_autoconf.h`.
+#
+# @param   UC_BOARD       Board path under boards/ (e.g. esp8266/nodemcu) or 'host'
+# @param   UC_APP         Application directory under app/ (e.g. blinky)
+# @param   UC_RTOS        RTOS backend: none | uc_rtos | freertos
+# @param   UC_DRV_GPIO    ON/OFF toggle for GPIO subsystem
+# @param   UC_DRV_UART    ON/OFF toggle for UART subsystem
+# @param   UC_ENABLE_RUST ON/OFF toggle for Rust Cargo workspace integration
+# =============================================================================
 
-# Primary user-configurable cache variables
+# Primary user-configurable CMake cache variables
 set(UC_BOARD "esp8266/nodemcu" CACHE STRING "Target board path under boards/ (or 'host')")
 set(UC_APP   "blinky"          CACHE STRING "Application name under app/")
 set(UC_RTOS  "none"            CACHE STRING "RTOS backend: none | uc_rtos | freertos")
@@ -13,7 +26,7 @@ option(UC_DRV_SPI     "Enable SPI driver subsystem"   OFF)
 option(UC_DRV_I2C     "Enable I2C driver subsystem"   OFF)
 option(UC_ENABLE_RUST "Enable Cargo/Rust workspace integration" OFF)
 
-# Load board defaults (or configure host mode for native build verification)
+# Step 1: Resolve target architecture, CPU core, and SoC from board metadata
 if(UC_BOARD STREQUAL "host")
     set(UC_ARCH "host")
     set(UC_CPU  "host")
@@ -33,7 +46,7 @@ else()
     include("${_board_cmake}")
 endif()
 
-# Compute boolean feature flags for uc_autoconf.h
+# Step 2: Derive 0/1 feature macros for uc_autoconf.h
 set(CONFIG_UC_ARCH_XTENSA 0)
 set(CONFIG_UC_ARCH_ARM    0)
 set(CONFIG_UC_ARCH_HOST   0)
@@ -72,7 +85,7 @@ set(CONFIG_UC_DRV_I2C     ${UC_DRV_I2C})
 set(CONFIG_UC_ENABLE_RUST ${UC_ENABLE_RUST})
 set(CONFIG_UC_LOG_LEVEL   ${UC_LOG_LEVEL})
 
-# Generate build/<preset>/generated/include/uc/uc_autoconf.h
+# Step 3: Render generated configuration header into active build directory
 set(UC_GENERATED_INCLUDE_DIR "${CMAKE_BINARY_DIR}/generated/include")
 file(MAKE_DIRECTORY "${UC_GENERATED_INCLUDE_DIR}/uc")
 

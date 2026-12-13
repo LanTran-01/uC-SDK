@@ -1,4 +1,14 @@
-# Peripheral & Device Driver Subsystems
+# =============================================================================
+# @file    driver/CMakeLists.txt
+# @brief   Builds the `uc_driver` library from enabled driver subsystems.
+# @details Always compiles the portable device registry (`core/device.c`) and
+#          selectively adds SoC-specific peripheral drivers based on `UC_SOC`
+#          and `UC_DRV_*` options.
+#
+# @param   UC_SOC       Active SoC name (e.g. esp8266).
+# @param   UC_DRV_GPIO  Enable GPIO controller driver when ON.
+# @param   UC_DRV_UART  Enable UART controller driver when ON.
+# =============================================================================
 
 set(_driver_sources
     core/device.c
@@ -22,7 +32,7 @@ add_library(uc_driver STATIC ${_driver_sources})
 set_target_properties(uc_driver PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
-    C_EXTENSIONS ON
+    C_EXTENSIONS OFF
 )
 
 if(_driver_public_includes)

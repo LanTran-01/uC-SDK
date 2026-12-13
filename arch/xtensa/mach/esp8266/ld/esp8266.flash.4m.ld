@@ -1,17 +1,22 @@
 /*
- * ESP8266 Direct ROM Boot Linker Script (4 MB Flash: NodeMCU / Wemos D1 Mini)
+ * @file    esp8266.flash.4m.ld
+ * @brief   Direct ROM boot linker script for 4 MB ESP8266 boards (NodeMCU / D1 Mini).
+ * @details Defines physical memory regions and places code/data sections:
+ *            - IRAM (0x40100000, 32 KB): Vectors, crt0, ISRs, context switch
+ *            - DRAM (0x3FFE8000, 80 KB): .data, .rodata (byte-safe), .bss, heap
+ *            - IROM (0x40210000, 960 KB): Bulk cached flash code (.irom0.text)
  *
- * Flash image layout (v1 direct ROM boot):
- *   - 0x00000.bin -> Loaded by Mask ROM into IRAM (0x40100000) & DRAM (0x3FFE8000)
- *   - 0x10000.bin -> Memory-mapped via SPI instruction cache at IROM (0x40210000)
+ *          Flash v1 image output:
+ *            - <app>-0x00000.bin -> Loaded by Mask ROM into IRAM & DRAM
+ *            - <app>-0x10000.bin -> Memory-mapped via SPI cache at 0x40210000
  */
 
 MEMORY
 {
     dport0_0_seg : org = 0x3FF00000, len = 0x10
-    dram0_0_seg  : org = 0x3FFE8000, len = 0x14000 /* 80 KB usable DRAM (boot stack above 0x3FFFC000) */
-    iram1_0_seg  : org = 0x40100000, len = 0x8000  /* 32 KB IRAM (with 32 KB SPI flash cache enabled) */
-    irom0_0_seg  : org = 0x40210000, len = 0xF0000 /* ~960 KB cached flash execution window */
+    dram0_0_seg  : org = 0x3FFE8000, len = 0x14000 /* 80 KB usable DRAM (stack above 0x3FFFC000) */
+    iram1_0_seg  : org = 0x40100000, len = 0x8000  /* 32 KB IRAM (with 32 KB SPI flash cache) */
+    irom0_0_seg  : org = 0x40210000, len = 0xF0000 /* ~960 KB SPI flash cached execution window */
 }
 
 ENTRY(call_user_start)
@@ -21,10 +26,7 @@ PROVIDE(_stack_top = 0x3FFFFFF0);
 
 SECTIONS
 {
-    /*
-     * 1. IRAM: Exception vectors (256-byte aligned at 0x40100000),
-     *    entry point (call_user_start), ISRs, and context switch routines.
-     */
+    /* 1. IRAM: 256-byte aligned vector table at 0x40100000 + hot IRAM code */
     .iram.vectors : ALIGN(0x100)
     {
         _iram_start = ABSOLUTE(.);
@@ -41,11 +43,7 @@ SECTIONS
         _iram_text_end = ABSOLUTE(.);
     } > iram1_0_seg
 
-    /*
-     * 2. DRAM: Initialized data, read-only data (kept in DRAM so unaligned
-     *    byte reads of strings/tables never trigger LX106 LoadStoreError),
-     *    and zero-initialized BSS.
-     */
+    /* 2. DRAM: Initialized data, read-only strings/tables, and zeroed BSS */
     .data : ALIGN(4)
     {
         _data_start = ABSOLUTE(.);
@@ -77,10 +75,7 @@ SECTIONS
     _heap_start = ABSOLUTE(_bss_end);
     _heap_end   = ORIGIN(dram0_0_seg) + LENGTH(dram0_0_seg);
 
-    /*
-     * 3. IROM (SPI Flash Cache): Bulk SDK, driver, RTOS non-ISR, app, and
-     *    Rust code. Mapped by Cache_Read_Enable(0, 0, 1) to 0x40210000.
-     */
+    /* 3. IROM: Flash-cached bulk code mapped at 0x40210000 by Cache_Read_Enable */
     .irom0.text : ALIGN(4)
     {
         _irom0_text_start = ABSOLUTE(.);

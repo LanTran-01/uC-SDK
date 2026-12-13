@@ -1,3 +1,11 @@
+/**
+ * @file    esp8266_gpio_regs.h
+ * @brief   ESP8266 GPIO0..15 and RTC-domain GPIO16 register definitions.
+ * @details Standard GPIO0..15 live at 0x60000300 with atomic Write-1-To-Set
+ *          (`W1TS`) and Write-1-To-Clear (`W1TC`) registers; GPIO16 lives in
+ *          the RTC power domain at 0x60000700.
+ */
+
 #ifndef UC_MACH_ESP8266_GPIO_REGS_H
 #define UC_MACH_ESP8266_GPIO_REGS_H
 
@@ -17,8 +25,8 @@
 #define ESP8266_GPIO_PIN(n)         (ESP8266_GPIO_BASE + 0x28UL + ((uint32_t)(n) * 4UL))
 
 /* GPIO_PIN(n) bitfields */
-#define ESP8266_GPIO_PIN_SOURCE_SIGMA_DELTA UC_BIT(0)
-#define ESP8266_GPIO_PIN_DRIVER_OPEN_DRAIN  UC_BIT(2)
+#define ESP8266_GPIO_PIN_SOURCE_SIGMA_DELTA UC_BIT(0U)
+#define ESP8266_GPIO_PIN_DRIVER_OPEN_DRAIN  UC_BIT(2U)
 #define ESP8266_GPIO_PIN_INT_TYPE_SHIFT     7U
 #define ESP8266_GPIO_PIN_INT_TYPE_MASK      (0x7UL << ESP8266_GPIO_PIN_INT_TYPE_SHIFT)
 

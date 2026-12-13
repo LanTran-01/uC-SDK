@@ -1,5 +1,19 @@
-# uC-SDK Firmware Target Helper (ELF, MAP, Disassembly, Size, ESP8266 .bin)
+# =============================================================================
+# @file    uc_firmware.cmake
+# @brief   Reusable CMake helper for defining firmware executable targets.
+# @details Provides `uc_add_firmware()` which compiles an application into
+#          `build/<preset>/firmware/<app>.elf`, links `uc_sdk` and startup
+#          objects (`uc_arch_startup`), emits a `.map` file, prints section
+#          sizes, and wires ESP8266 `.bin` image packing + `flash` targets.
+# =============================================================================
 
+# -----------------------------------------------------------------------------
+# @brief   Register a firmware application executable and post-build targets.
+# @param   app_name  Logical firmware name (produces <app_name>.elf & .bin).
+# @param   SOURCES   List of C/ASM application source files.
+# @param   INCLUDES  (Optional) Extra private include directories for the app.
+# @param   LIBS      (Optional) Extra CMake libraries to link into the app.
+# -----------------------------------------------------------------------------
 function(uc_add_firmware app_name)
     cmake_parse_arguments(ARG "" "" "SOURCES;INCLUDES;LIBS" ${ARGN})
 
@@ -7,6 +21,7 @@ function(uc_add_firmware app_name)
     set(_fw_dir "${CMAKE_BINARY_DIR}/firmware")
     file(MAKE_DIRECTORY "${_fw_dir}")
 
+    # Link uc_arch_startup OBJECTs directly so --gc-sections never drops crt0/vectors
     add_executable(${_elf_target}
         ${ARG_SOURCES}
         $<TARGET_OBJECTS:uc_arch_startup>
@@ -16,7 +31,7 @@ function(uc_add_firmware app_name)
         RUNTIME_OUTPUT_DIRECTORY "${_fw_dir}"
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
-        C_EXTENSIONS ON
+        C_EXTENSIONS OFF
     )
 
     if(ARG_INCLUDES)
@@ -31,17 +46,17 @@ function(uc_add_firmware app_name)
             ${ARG_LIBS}
     )
 
-    # Emit linker memory map for IRAM/DRAM/IROM inspection
+    # Generate linker memory map for IRAM/DRAM/IROM footprint audits
     target_link_options(${_elf_target} PRIVATE
         "-Wl,-Map=${_fw_dir}/${app_name}.map"
     )
 
-    # Link libgcc last for freestanding division/shift helpers when cross-compiling
+    # Link libgcc last on freestanding cross-targets for soft division/shift helpers
     if(NOT UC_ARCH STREQUAL "host")
         target_link_libraries(${_elf_target} PRIVATE gcc)
     endif()
 
-    # Post-build size summary
+    # Post-build section size summary + explicit `size` Ninja target
     if(CMAKE_SIZE)
         add_custom_command(TARGET ${_elf_target} POST_BUILD
             COMMAND ${CMAKE_SIZE} -A "${_fw_dir}/${app_name}.elf"
@@ -54,7 +69,7 @@ function(uc_add_firmware app_name)
         )
     endif()
 
-    # Disassembly listing (.lst)
+    # Optional disassembly listing target (`cmake --build ... --target disasm`)
     if(CMAKE_OBJDUMP)
         add_custom_target(disasm
             COMMAND ${CMAKE_OBJDUMP} -d -S "${_fw_dir}/${app_name}.elf" > "${_fw_dir}/${app_name}.lst"
@@ -63,7 +78,7 @@ function(uc_add_firmware app_name)
         )
     endif()
 
-    # ESP8266 direct ROM boot .bin image packing (0x00000.bin & 0x10000.bin)
+    # ESP8266 v1 direct ROM boot packaging (0x00000.bin + 0x10000.bin) & flashing
     if(UC_SOC STREQUAL "esp8266")
         find_program(_esptool_exe NAMES esptool.py esptool)
         if(_esptool_exe)

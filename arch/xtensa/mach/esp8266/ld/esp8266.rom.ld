@@ -1,8 +1,9 @@
 /*
- * ESP8266 Mask ROM Symbol Table (0x40000000 - 0x4000FFFF)
- *
- * All addresses verified against ESP8266EX silicon Mask ROM.
- * Passed alongside esp8266.flash.4m.ld via -T flags.
+ * @file    esp8266.rom.ld
+ * @brief   Verified ESP8266EX Mask ROM symbol addresses (0x40000000-0x4000FFFF).
+ * @details Passed to the linker alongside `esp8266.flash.4m.ld` via `-T`.
+ *          Using `PROVIDE` allows any ROM function to be cleanly overridden
+ *          by a pure C implementation in RAM/flash without linker conflicts.
  */
 
 PROVIDE ( ets_install_putc1  = 0x4000242c );

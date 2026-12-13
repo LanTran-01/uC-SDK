@@ -1,3 +1,10 @@
+# =============================================================================
+# @file    boards/esp8266/wemos_d1_mini/CMakeLists.txt
+# @brief   Builds the `uc_board` static library for Wemos / LOLIN D1 Mini.
+# @details Exports `board.h` publicly to applications while linking `uc_driver`
+#          privately for board-level GPIO and UART0 console bring-up.
+# =============================================================================
+
 add_library(uc_board STATIC
     board.c
 )
@@ -5,7 +12,7 @@ add_library(uc_board STATIC
 set_target_properties(uc_board PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
-    C_EXTENSIONS ON
+    C_EXTENSIONS OFF
 )
 
 target_include_directories(uc_board

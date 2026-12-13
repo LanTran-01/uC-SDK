@@ -1,3 +1,10 @@
+/**
+ * @file    board.c
+ * @brief   Wemos / LOLIN D1 Mini board bring-up implementation.
+ * @details Overrides weak `board_early_init()` to initialize ESP8266 GPIO,
+ *          bring up UART0 at 115200 8N1, and configure the onboard GPIO2 LED.
+ */
+
 #include "board.h"
 
 #include <uc/driver/gpio.h>
@@ -6,8 +13,8 @@
 #include "esp8266_gpio.h"
 #include "esp8266_uart.h"
 
-static struct uc_device *s_console_uart;
-static struct uc_device *s_gpio;
+static struct uc_device *s_console_uart = NULL;
+static struct uc_device *s_gpio = NULL;
 
 void board_early_init(void)
 {
@@ -17,15 +24,15 @@ void board_early_init(void)
     s_gpio = esp8266_gpio_device();
     s_console_uart = esp8266_uart_device(BOARD_CONSOLE_UART_ID);
 
-    /* Bring up UART0 console at 115200 8N1 */
+    /* Bring up UART0 serial console at 115200 8N1 */
     struct uc_uart_config uart_cfg = UC_UART_CONFIG_DEFAULT_8N1(BOARD_CONSOLE_BAUD);
     (void)uc_uart_init(s_console_uart, &uart_cfg);
 
-    /* Configure onboard ESP-12F blue LED (GPIO2, active-low -> start OFF) */
+    /* Configure onboard ESP-12F active-low blue LED (GPIO2) starting OFF */
     struct uc_gpio_config led_cfg = {
         .dir          = UC_GPIO_DIR_OUTPUT,
         .pull         = UC_GPIO_PULL_NONE,
-        .initial_high = (BOARD_LED_ACTIVE_LOW != 0),
+        .initial_high = (BOARD_LED_ACTIVE_LOW != 0U),
     };
     (void)uc_gpio_configure(s_gpio, BOARD_LED_PIN, &led_cfg);
 }
