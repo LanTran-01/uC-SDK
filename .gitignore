@@ -1,0 +1,48 @@
+# Firmware build outputs (keep build/ directory tracked via README.md)
+build/*
+!build/README.md
+
+# CMake & Ninja generated artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+rules.ninja
+.ninja_deps
+.ninja_log
+compile_commands.json
+CMakeUserPresets.json
+
+# Rust / Cargo build outputs
+rust/target/
+target/
+**/*.rs.bk
+
+# Compiled firmware & object files
+*.o
+*.obj
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.dis
+*.d
+*.su
+
+# Python tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local toolchain downloads
+tools/.toolchains/
+
+# OS & Editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
