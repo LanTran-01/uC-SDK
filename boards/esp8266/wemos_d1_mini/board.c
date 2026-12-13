@@ -1,0 +1,41 @@
+#include "board.h"
+
+#include <uc/driver/gpio.h>
+#include <uc/driver/uart.h>
+
+#include "esp8266_gpio.h"
+#include "esp8266_uart.h"
+
+static struct uc_device *s_console_uart;
+static struct uc_device *s_gpio;
+
+void board_early_init(void)
+{
+    (void)esp8266_gpio_driver_init();
+    (void)esp8266_uart_driver_init();
+
+    s_gpio = esp8266_gpio_device();
+    s_console_uart = esp8266_uart_device(BOARD_CONSOLE_UART_ID);
+
+    /* Bring up UART0 console at 115200 8N1 */
+    struct uc_uart_config uart_cfg = UC_UART_CONFIG_DEFAULT_8N1(BOARD_CONSOLE_BAUD);
+    (void)uc_uart_init(s_console_uart, &uart_cfg);
+
+    /* Configure onboard ESP-12F blue LED (GPIO2, active-low -> start OFF) */
+    struct uc_gpio_config led_cfg = {
+        .dir          = UC_GPIO_DIR_OUTPUT,
+        .pull         = UC_GPIO_PULL_NONE,
+        .initial_high = (BOARD_LED_ACTIVE_LOW != 0),
+    };
+    (void)uc_gpio_configure(s_gpio, BOARD_LED_PIN, &led_cfg);
+}
+
+struct uc_device *board_console_uart(void)
+{
+    return s_console_uart;
+}
+
+struct uc_device *board_gpio(void)
+{
+    return s_gpio;
+}
