@@ -1,0 +1,74 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base-ninja",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "esp8266-nodemcu",
+      "displayName": "ESP8266 NodeMCU (Blinky, Bare-Metal)",
+      "inherits": "base-ninja",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/xtensa-lx106-elf.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "UC_BOARD": "esp8266/nodemcu",
+        "UC_APP": "blinky",
+        "UC_RTOS": "none"
+      }
+    },
+    {
+      "name": "esp8266-nodemcu-uart",
+      "displayName": "ESP8266 NodeMCU (UART Console, Bare-Metal)",
+      "inherits": "esp8266-nodemcu",
+      "cacheVariables": {
+        "UC_APP": "uart_console"
+      }
+    },
+    {
+      "name": "esp8266-wemos-d1-mini",
+      "displayName": "ESP8266 Wemos D1 Mini (Blinky, Bare-Metal)",
+      "inherits": "esp8266-nodemcu",
+      "cacheVariables": {
+        "UC_BOARD": "esp8266/wemos_d1_mini",
+        "UC_APP": "blinky"
+      }
+    },
+    {
+      "name": "host-check",
+      "displayName": "Host Build-System & Portable Core Check",
+      "inherits": "base-ninja",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/host-gcc.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "UC_BOARD": "host",
+        "UC_RTOS": "none"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "esp8266-nodemcu",
+      "configurePreset": "esp8266-nodemcu"
+    },
+    {
+      "name": "esp8266-nodemcu-uart",
+      "configurePreset": "esp8266-nodemcu-uart"
+    },
+    {
+      "name": "esp8266-wemos-d1-mini",
+      "configurePreset": "esp8266-wemos-d1-mini"
+    },
+    {
+      "name": "host-check",
+      "configurePreset": "host-check"
+    }
+  ]
+}
